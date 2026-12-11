@@ -352,7 +352,7 @@ class FastGCPlugin:
     def inspect_selected_crowns(self):
         layer = self.iface.activeLayer()
         if not _is_crowns_layer(layer):
-            layer = next((l for l in QgsProject.instance().mapLayers().values() if _is_crowns_layer(l)), None)
+            layer = next((lyr for lyr in QgsProject.instance().mapLayers().values() if _is_crowns_layer(lyr)), None)
         if layer is None:
             QMessageBox.information(self.iface.mainWindow(), "FAST-GC",
                                     "Load a run's *_crowns.shp and select it in the Layers panel first.")

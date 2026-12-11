@@ -169,7 +169,7 @@ def segment_fused(x, y, h, geom=None, ground_cut=0.4, vmin=0.5, min_height=1.0, 
                 i3, _s3, lg3 = treemorph.refine(x[k], y[k], h[k], ids[k], sto, give_back=False, allow_new=True,
                                                 min_pts=min_axis_pts, hosts=bad)
                 ids[k] = i3
-                log.extend([dict(l, gated=True) for l in lg3 if l["kind"] == "new_tree"])
+                log.extend([dict(ev, gated=True) for ev in lg3 if ev["kind"] == "new_tree"])
     # compact ids and build the table: crest top, centre of gravity, ground base from the void, axis slope
     out = np.zeros(n, np.int32)
     trees = []

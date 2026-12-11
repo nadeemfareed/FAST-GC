@@ -75,10 +75,10 @@ def _flood(F, markers):
     heapq.heapify(heap)
     while heap:
         _, r, c = heapq.heappop(heap)
-        l = lab[r, c]
+        lbl = lab[r, c]
         for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
             if 0 <= rr < ny and 0 <= cc < nx and lab[rr, cc] == 0:
-                lab[rr, cc] = l
+                lab[rr, cc] = lbl
                 heapq.heappush(heap, (-float(F[rr, cc]), rr, cc))
     return lab
 
@@ -246,8 +246,8 @@ def segment(x, y, hag, min_height=1.0, cell=None, min_sep=None, alpha=0.3, min_p
             continue
         # compact numbering, and drop crowns with too few points
         out = np.zeros(len(lab), np.int32)
-        for l in np.unique(lab[lab > 0]):
-            m = lab == l
+        for lbl in np.unique(lab[lab > 0]):
+            m = lab == lbl
             if m.sum() >= min_pts:
                 out[m] = nxt
                 nxt += 1
