@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use these plugins in research, please cite the FAST-GC paper (preferred-citation) and the FAST-GC software release."
+title: "FAST-GC QGIS and CloudCompare plugins"
+type: software
+version: 0.1.0
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/nadeemfareed/FAST-GC"
+authors:
+  - family-names: Fareed
+    given-names: Nadeem
+    email: nadeem@geomatics.ncku.edu.tw
+preferred-citation:
+  type: article
+  title: "FAST-GC: A Fully Adaptive Self-Tuning Ground Classification Algorithm for Multi-Platform LiDAR Sensors"
+  authors:
+    - {family-names: Fareed, given-names: Nadeem}
+    - {family-names: Numata, given-names: Izaya}
+    - {family-names: Silva, given-names: Carlos Alberto}
+    - {family-names: Prichard, given-names: "Susan J."}
+  journal: Sensors
+  year: 2026
+  volume: 26
+  issue: 21
+  start: 7032
+  doi: "10.3390/s26217032"

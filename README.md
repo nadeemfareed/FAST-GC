@@ -674,6 +674,63 @@ fastgc \
   --treeclouds_write_individual
 ```
 
+## FAST_TREEWAVE --- Point-Cloud-Native Individual Tree Detection
+
+`FAST_TREEWAVE` segments a run's height-normalized point cloud directly
+into trees, rather than from a rasterized CHM/DSM surface as `FAST_ITD`
+does. Along many overlapping vertical transects, the upper canopy
+profile behaves like a wave: tree tops are its maxima and the valleys
+between them mark where one crown ends and the next begins. The method
+assigns `tree_id`, `story` (`1` = canopy, `2` = understory) and
+`stem_ladder_n` (a confirmed-stem count from a direct geometric check
+under each tree's own footprint) to every point, written back onto the
+run's own `FAST_NORMALIZED.las` (and its `FAST_GC.las` sibling, when
+present) -- no separate tree-cloud file is created. A per-tree metrics
+CSV and a `*_crowns.shp` crown-polygon layer are written alongside it.
+
+Because it needs per-point output, `FAST_TREEWAVE` is its own pipeline
+stage with its own point-cloud input, not a method registered under
+`fastgc.itd_algorithms`.
+
+``` bash
+fastgc \
+  --in_path processed_FASTGC_workspace \
+  --sensor_mode ALS \
+  --workflow derive-only \
+  --products FAST_TREEWAVE \
+  --treewave_method wave \
+  --treewave_min_height 1.0 \
+  --treewave_prominence 0 \
+  --treewave_tile_m 60 \
+  --treewave_buffer_m 6
+```
+
+Optional flags:
+
+-   `--treewave_method {wave,gmm}` --- the waveform crest method
+    (`wave`, default) or a Gaussian-mixture variant (`gmm`).
+-   `--treewave_min_height` --- minimum normalized height considered
+    vegetation (m). Default `1.0`.
+-   `--treewave_prominence` --- minimum crest prominence for a tree top
+    (m); `0` (default) sets it automatically from point density.
+-   `--treewave_tile_m` / `--treewave_buffer_m` --- the tile size and
+    buffer (m) segmentation runs in, to bound memory on large clouds.
+    Defaults `60` / `6`.
+-   `--treewave_understory` --- also find understory trees below the
+    main canopy gap (more recall, less precision).
+-   `--treewave_plots` --- also write an overview figure (PNG) per
+    segmented cloud.
+-   `--treewave_cdm` / `--treewave_cdm_res` --- also write a Canopy
+    Depth Model (multi-layer raster); `--treewave_cdm_res` sets its
+    cell size (m, default `1.0`).
+
+`FAST_TREEWAVE` requires fastgc 0.3.0 or newer. It is also available
+from the FAST-GC QGIS plugin's "Tree segmentation (waveform)" tool,
+which calls this same CLI path automatically when a 0.3.0+ engine is
+installed (and falls back to its own bundled script against an older
+engine). See [`qgis_plugin/README.md`](qgis_plugin/README.md) for the
+plugin.
+
 ## FAST_CHANGE --- Raster Change Analysis
 
 `FAST_CHANGE` compares compatible `FAST_DEM`, `FAST_DSM`, `FAST_CHM`, or
@@ -942,6 +999,17 @@ fastgc \
   --itd_method watershed
 ```
 
+Point-cloud-native alternative (no CHM/DSM step needed, and every point
+keeps its own `tree_id`/`story`/`stem_ladder_n`):
+
+``` bash
+fastgc \
+  --in_path input.laz \
+  --out_dir output \
+  --sensor_mode ALS \
+  --products FAST_GC FAST_NORMALIZED FAST_TREEWAVE
+```
+
 ## 12. Raster Change Workflow
 
 ``` bash
@@ -1094,6 +1162,7 @@ Major option groups include:
 -   forest structure
 -   ITD
 -   tree-cloud extraction
+-   waveform individual tree detection (FAST_TREEWAVE)
 -   raster change analysis
 -   tiling and parallel execution
 
