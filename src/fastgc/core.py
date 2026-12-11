@@ -24,6 +24,7 @@ from .io_las import (
     process_fastgc_path,
 )
 from .itd import run_itd_from_processed_root
+from .treewave import PRODUCT_TREEWAVE, run_treewave_from_processed_root
 from .merge import cleanup_tiling_workspace, merge_processed_tiles
 from .viewer.manifest import ViewManifest
 from .monster import (
@@ -271,7 +272,7 @@ def _has_raster_outputs(path: Path) -> bool:
 
 
 def _contains_downstream_only_products(products: list[str]) -> bool:
-    return bool({PRODUCT_CHANGE, PRODUCT_ITD, PRODUCT_TREECLOUDS} & set(products))
+    return bool({PRODUCT_CHANGE, PRODUCT_ITD, PRODUCT_TREECLOUDS, PRODUCT_TREEWAVE} & set(products))
 
 
 def _call_with_supported_kwargs(func, /, **kwargs):
@@ -954,6 +955,15 @@ def run_fastgc(
     treeclouds_las_source: str = "FAST_NORMALIZED",
     treeclouds_min_height: float = 0.5,
     treeclouds_write_individual: bool = False,
+    treewave_method: str = "wave",
+    treewave_min_height: float = 1.0,
+    treewave_prominence: float = 0.0,
+    treewave_tile_m: float = 60.0,
+    treewave_buffer_m: float = 6.0,
+    treewave_understory: bool = False,
+    treewave_plots: bool = False,
+    treewave_cdm: bool = False,
+    treewave_cdm_res: float = 1.0,
     workflow: str = DEFAULT_WORKFLOW,
     tile_size_m: float = 30.0,
     buffer_m: float = 5.0,
@@ -1475,7 +1485,7 @@ def run_fastgc(
         explicitly_requested = set(requested_products)
         explicitly_requested.discard("all")
 
-        if _is_las_like(p) and bool({PRODUCT_DSM, PRODUCT_ITD, PRODUCT_TREECLOUDS} & explicitly_requested):
+        if _is_las_like(p) and bool({PRODUCT_DSM, PRODUCT_ITD, PRODUCT_TREECLOUDS, PRODUCT_TREEWAVE} & explicitly_requested):
             workspace_manifest = _ensure_tiles_for_raw_input(
                 in_path=in_path,
                 out_dir=out_dir,
@@ -1899,6 +1909,34 @@ def run_fastgc(
                 las_source=treeclouds_las_source,
                 min_height=treeclouds_min_height,
                 write_individual=treeclouds_write_individual,
+                n_jobs=n_jobs,
+                joblib_backend=joblib_backend,
+                joblib_batch_size=joblib_batch_size,
+                joblib_pre_dispatch=joblib_pre_dispatch,
+                skip_existing=skip_existing,
+                overwrite=overwrite,
+            )
+
+        if PRODUCT_TREEWAVE in explicitly_requested:
+            treewave_root = processed_root
+            if p.is_dir() and p.name.startswith("Merged_"):
+                treewave_root = p
+            elif _is_las_like(p) and ("FAST_NORMALIZED" in p.stem or "FAST_GC" in p.stem):
+                treewave_root = p.parent
+
+            _call_with_supported_kwargs(
+                run_treewave_from_processed_root,
+                processed_root=treewave_root,
+                sensor_mode=sensor_mode,
+                method=treewave_method,
+                treewave_min_height=treewave_min_height,
+                treewave_prominence=treewave_prominence,
+                treewave_tile_m=treewave_tile_m,
+                treewave_buffer_m=treewave_buffer_m,
+                treewave_understory=treewave_understory,
+                treewave_plots=treewave_plots,
+                treewave_cdm=treewave_cdm,
+                treewave_cdm_res=treewave_cdm_res,
                 n_jobs=n_jobs,
                 joblib_backend=joblib_backend,
                 joblib_batch_size=joblib_batch_size,
