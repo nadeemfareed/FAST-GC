@@ -36,8 +36,9 @@ def available_ram_gb() -> Optional[float]:
             ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
             return m.avail / GB
         if sys.platform == "darwin":
-            import subprocess
-            out = subprocess.run(["vm_stat"], capture_output=True, text=True).stdout
+            import subprocess  # nosec B404 -- fixed argv below, no shell, no external input
+            out = subprocess.run(["vm_stat"], capture_output=True, text=True).stdout  # nosec B603 B607 -- standard
+            # macOS system utility, fixed argv, used read-only for a memory check
             page = 16384 if "16384" in out.splitlines()[0] else 4096
             free = sum(int(l.split(":")[1].strip(" .")) for l in out.splitlines()
                        if l.startswith(("Pages free", "Pages inactive", "Pages speculative")))
@@ -138,7 +139,7 @@ def _geokeys_usable(payload: bytes) -> bool:
             key, loc, cnt, val = struct.unpack_from("<4H", payload, 8 + 8 * i)
             if key in (3072, 2048) and loc == 0 and val not in (0, 32767):
                 return True
-    except Exception:                                    # noqa: BLE001
+    except Exception:  # nosec B110 -- a malformed/truncated header just means "treat as not georeferenced"
         pass
     return False
 

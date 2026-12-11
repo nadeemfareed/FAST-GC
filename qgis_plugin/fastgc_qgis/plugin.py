@@ -404,7 +404,7 @@ class FastGCPlugin:
             has_trees = False
             try:
                 has_trees = any(a.name() == "tree_id" for a in layer.attributes().attributes())
-            except Exception:                                 # noqa: BLE001  never let a provider quirk break the dropdown
+            except Exception:  # nosec B110 -- never let a provider quirk break the dropdown
                 pass
             if has_trees or "FAST_TREEWAVE" in path.upper() or "FAST_TREECLOUDS" in path.upper():
                 tag = "Tree clouds"

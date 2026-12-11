@@ -92,7 +92,7 @@ def top_view(d, trees, vertices, kind, title="Top view", size=(1400, 1000)):
                 poly = QtGui.QPolygonF([QtCore.QPointF(X(a), Y(b)) for a, b in hv])
                 c = pal[k]
                 p.setPen(QtGui.QPen(QtGui.QColor(*c), 2)); p.setBrush(QtCore.Qt.BrushStyle.NoBrush); p.drawPolygon(poly)
-            except Exception:                              # noqa: BLE001
+            except Exception:  # nosec B110 -- one tree's outline failing to draw must not blank the whole overview figure
                 pass
         p.setPen(QtGui.QColor(10, 10, 10))
         p.drawText(QtCore.QPointF(X(t["top_x"]) + 4, Y(t["top_y"]) - 4), f"{k}  {t['height_m']:.1f} m")
