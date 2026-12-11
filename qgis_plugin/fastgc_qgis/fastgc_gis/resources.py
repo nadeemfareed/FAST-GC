@@ -29,10 +29,10 @@ def available_ram_gb() -> Optional[float]:
             import ctypes
 
             class MS(ctypes.Structure):
-                _fields_ = [("l", ctypes.c_ulong), ("load", ctypes.c_ulong), ("tot", ctypes.c_ulonglong),
+                _fields_ = [("dw_length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("tot", ctypes.c_ulonglong),
                             ("avail", ctypes.c_ulonglong), ("tpf", ctypes.c_ulonglong), ("apf", ctypes.c_ulonglong),
                             ("tv", ctypes.c_ulonglong), ("av", ctypes.c_ulonglong), ("ext", ctypes.c_ulonglong)]
-            m = MS(); m.l = ctypes.sizeof(MS)
+            m = MS(); m.dw_length = ctypes.sizeof(MS)
             ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
             return m.avail / GB
         if sys.platform == "darwin":
@@ -40,8 +40,8 @@ def available_ram_gb() -> Optional[float]:
             out = subprocess.run(["vm_stat"], capture_output=True, text=True).stdout  # nosec B603 B607 -- standard
             # macOS system utility, fixed argv, used read-only for a memory check
             page = 16384 if "16384" in out.splitlines()[0] else 4096
-            free = sum(int(l.split(":")[1].strip(" .")) for l in out.splitlines()
-                       if l.startswith(("Pages free", "Pages inactive", "Pages speculative")))
+            free = sum(int(ln.split(":")[1].strip(" .")) for ln in out.splitlines()
+                       if ln.startswith(("Pages free", "Pages inactive", "Pages speculative")))
             return free * page / GB
         for line in Path("/proc/meminfo").read_text().splitlines():
             if line.startswith("MemAvailable:"):

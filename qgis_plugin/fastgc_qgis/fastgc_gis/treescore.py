@@ -15,7 +15,7 @@ def tops(x, y, h, ids):
 
 def score(det, truth, margin=8.0, size=60.0, tol=lambda R: max(1.6, 0.6 * R)):
     """det: list of (id,x,y,h). truth: list of dicts. Trees within `margin` of the plot edge are ignored (both)."""
-    inner = lambda x, y: margin <= x <= size - margin and margin <= y <= size - margin
+    def inner(x, y): return margin <= x <= size - margin and margin <= y <= size - margin
     det = [d for d in det if inner(d[1], d[2])]
     tr = [t for t in truth if inner(t["x"], t["y"])]
     res = {}

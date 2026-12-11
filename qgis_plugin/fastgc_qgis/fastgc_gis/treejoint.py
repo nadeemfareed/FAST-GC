@@ -273,7 +273,7 @@ def residual_seeds(x, y, h, lab, geom, rn, dthr=1.2, eps=1.3, min_pts=25, near=2
         if not len(cen) or np.hypot(*(cen - p).T).min() > away:
             vo.append(p)
     vo = np.array(vo) if vo else np.zeros((0, 2))
-    away_c = lambda q: (not len(cen)) or np.hypot(*(cen - q).T).min() > away
+    def away_c(q): return (not len(cen)) or np.hypot(*(cen - q).T).min() > away
     can = np.array([q for q in can if away_c(q)]) if len(can) else can
     if need == "either":
         out = [*can, *vo]

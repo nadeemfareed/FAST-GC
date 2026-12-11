@@ -43,9 +43,10 @@ def make_forest(level="medium", size=60.0, seed=1, res=0.25, sensor=None, terrai
     global LAST_TERRAIN
     if terrain:
         sl, az = np.tan(np.radians(terrain[0])), np.radians(terrain[1])
-        zg = lambda X, Y: sl * ((X - size / 2) * np.cos(az) + (Y - size / 2) * np.sin(az))
+
+        def zg(X, Y): return sl * ((X - size / 2) * np.cos(az) + (Y - size / 2) * np.sin(az))
     else:
-        zg = lambda X, Y: np.zeros_like(np.asarray(X, float))
+        def zg(X, Y): return np.zeros_like(np.asarray(X, float))
     LAST_TERRAIN = zg
     rng = np.random.default_rng(seed)
     pos = _poisson_disk(rng, P["n_over"], size, P["gap"])

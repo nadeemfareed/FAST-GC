@@ -61,8 +61,8 @@ class TransectTool(QgsMapToolEmitPoint):
 
 
 def _point_cloud_layer_for(source_path):
-    return next((l for l in QgsProject.instance().mapLayers().values()
-                 if getattr(l, "source", None) and str(source_path) in l.source()), None)
+    return next((lyr for lyr in QgsProject.instance().mapLayers().values()
+                 if getattr(lyr, "source", None) and str(source_path) in lyr.source()), None)
 
 
 def to_dataset_crs(points, canvas, source_path):

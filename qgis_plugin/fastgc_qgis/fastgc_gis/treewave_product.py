@@ -33,7 +33,6 @@ def _get_dynload():
         from . import _dynload
         return _dynload
     except ImportError:
-        import importlib.util
         spec = importlib.util.spec_from_file_location("_dynload", str(Path(__file__).parent / "_dynload.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
