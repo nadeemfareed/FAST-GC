@@ -7,6 +7,7 @@ import sys
 from .core import DEFAULT_WORKFLOW, WORKFLOW_CHOICES, run_fastgc
 from .monster import BACKEND_CHOICES, DEFAULT_BACKEND
 from .terrain import TERRAIN_PRODUCT_CHOICES
+from .treewave import TREEWAVE_METHOD_CHOICES
 from .backend.compute import configure_sensor_compute_backend
 from . import __version__
 
@@ -22,6 +23,7 @@ PRODUCT_CHOICES = [
     "FAST_ITD",
     "FAST_STRUCTURE",
     "FAST_TREECLOUDS",
+    "FAST_TREEWAVE",
 ]
 
 RASTER_METHOD_CHOICES = ["min", "max", "mean", "nearest", "idw"]
@@ -747,6 +749,80 @@ def main(argv=None):
     )
 
     parser.add_argument(
+        "--treewave_method",
+        "--treewave-method",
+        dest="treewave_method",
+        type=str,
+        default="wave",
+        choices=TREEWAVE_METHOD_CHOICES,
+        help="FAST_TREEWAVE segmentation method: the waveform crest method, or a Gaussian-mixture variant.",
+    )
+    parser.add_argument(
+        "--treewave_min_height",
+        "--treewave-min-height",
+        dest="treewave_min_height",
+        type=float,
+        default=1.0,
+        help="Minimum normalized height considered vegetation for FAST_TREEWAVE.",
+    )
+    parser.add_argument(
+        "--treewave_prominence",
+        "--treewave-prominence",
+        dest="treewave_prominence",
+        type=float,
+        default=0.0,
+        help="Minimum crest prominence (m) for a tree top; 0 = automatic from point density.",
+    )
+    parser.add_argument(
+        "--treewave_tile_m",
+        "--treewave-tile-m",
+        dest="treewave_tile_m",
+        type=float,
+        default=60.0,
+        help="Tile size (m) FAST_TREEWAVE segments in, to bound memory on large clouds.",
+    )
+    parser.add_argument(
+        "--treewave_buffer_m",
+        "--treewave-buffer-m",
+        dest="treewave_buffer_m",
+        type=float,
+        default=6.0,
+        help="Buffer (m) added around each FAST_TREEWAVE tile so crowns near a tile edge segment whole.",
+    )
+    parser.add_argument(
+        "--treewave_understory",
+        "--treewave-understory",
+        dest="treewave_understory",
+        action="store_true",
+        default=False,
+        help="Also find understory trees below the main canopy gap (more recall, less precision).",
+    )
+    parser.add_argument(
+        "--treewave_plots",
+        "--treewave-plots",
+        dest="treewave_plots",
+        action="store_true",
+        default=False,
+        help="Also write an overview figure (PNG) per segmented cloud.",
+    )
+    parser.add_argument(
+        "--treewave_cdm",
+        "--treewave-cdm",
+        dest="treewave_cdm",
+        action="store_true",
+        default=False,
+        help="Also write a Canopy Depth Model (multi-layer raster) per segmented cloud.",
+    )
+    parser.add_argument(
+        "--treewave_cdm_res",
+        "--treewave-cdm-res",
+        dest="treewave_cdm_res",
+        type=float,
+        default=1.0,
+        help="Cell size (m) of the FAST_TREEWAVE canopy depth model.",
+    )
+
+    parser.add_argument(
         "--tile_size_m",
         "--tile-size-m",
         dest="tile_size_m",
@@ -950,6 +1026,15 @@ def main(argv=None):
         treeclouds_las_source=args.treeclouds_las_source,
         treeclouds_min_height=args.treeclouds_min_height,
         treeclouds_write_individual=args.treeclouds_write_individual,
+        treewave_method=args.treewave_method,
+        treewave_min_height=args.treewave_min_height,
+        treewave_prominence=args.treewave_prominence,
+        treewave_tile_m=args.treewave_tile_m,
+        treewave_buffer_m=args.treewave_buffer_m,
+        treewave_understory=args.treewave_understory,
+        treewave_plots=args.treewave_plots,
+        treewave_cdm=args.treewave_cdm,
+        treewave_cdm_res=args.treewave_cdm_res,
         workflow=args.workflow,
         tile_size_m=args.tile_size_m,
         buffer_m=args.buffer_m,

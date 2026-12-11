@@ -5,7 +5,7 @@ build-backend = "maturin"
 
 [project]
 name = "fastgc"
-version = "0.2.1"
+version = "0.3.0"
 description = "FAST-GC: Fully Adaptive Self-Tuning Sensor-Agnostic Ground Classification for LiDAR point clouds"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
