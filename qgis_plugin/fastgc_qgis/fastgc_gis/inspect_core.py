@@ -184,7 +184,7 @@ def _grow_from_treeclouds(files, x, y, core, bbox):
     for f in files:
         try:
             hdr, rec = _read(f, bbox)
-        except Exception:                                 # noqa: BLE001
+        except Exception:  # nosec B112 -- an unreadable tree-clouds tile is just skipped, not fatal to the inspect view
             continue
         if rec is None or not len(rec) or "tree_id" not in rec.dtype.names:
             continue
@@ -244,13 +244,13 @@ def _tree_stats(x, y, h):
     # whole tile, which an ad-hoc inspect selection does not have), so it is reported on its own.
     try:
         s.update(mod.descending_circle(x, y, h))
-    except Exception:                                    # noqa: BLE001  never fail the inspect view over a diagnostic
+    except Exception:  # nosec B110 -- never fail the inspect view over a diagnostic add-on
         pass
     # another read-only add-on: a dense sensor occasionally registers a real stem return through the canopy. Does
     # not affect segmentation in any way -- see treemetrics.stem_evidence for what it actually checks.
     try:
         s.update(mod.stem_evidence(x, y, h))
-    except Exception:                                    # noqa: BLE001  never fail the inspect view over a diagnostic
+    except Exception:  # nosec B110 -- never fail the inspect view over a diagnostic add-on
         pass
     return s
 

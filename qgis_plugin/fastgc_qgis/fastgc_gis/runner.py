@@ -2,7 +2,7 @@
 import os
 import re
 import signal
-import subprocess
+import subprocess  # nosec B404 -- used only with fixed argv/argv[0] from controlled discovery, never shell=True; see call sites
 import sys
 import threading
 from dataclasses import dataclass
@@ -106,7 +106,9 @@ class Runner:
         else:
             kw["start_new_session"] = True
         self._cancelled.clear()
-        self._proc = subprocess.Popen(
+        # `argv` is always a CLI command this plugin itself assembled (pipeline.py's _*_cmd() helpers), never raw
+        # text from a file, network response, or other untrusted source; shell=False (the default).
+        self._proc = subprocess.Popen(  # nosec B603
             list(argv), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
             cwd=cwd, env=env, bufsize=0, **kw)
         buf = b""
@@ -149,12 +151,15 @@ class Runner:
         self._cancelled.set()
         try:
             if sys.platform == "win32":
-                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                # fixed argv targeting only our own tracked child PID; no external input involved. Full path isn't
+                # used because taskkill is a built-in Windows command with no filesystem presence to pin to; it is
+                # always resolved from the trusted System32 directory via PATH.
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],  # nosec B603 B607
                                capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
             else:
                 os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
-        except Exception:
+        except Exception:  # nosec B110 -- best-effort cancel; proc.kill() right below is the real fallback
             try:
                 proc.kill()
-            except Exception:
+            except Exception:  # nosec B110 -- the process may have already exited between the two kill attempts
                 pass

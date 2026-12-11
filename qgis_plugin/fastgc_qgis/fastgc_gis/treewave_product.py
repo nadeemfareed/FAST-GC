@@ -416,7 +416,7 @@ def _strip_copc(header):
 def _write_plot(x, y, h, tree, png, title):
     """Overview figure through Qt (PySide6, offscreen). Installs PySide6 into this Python the first time if missing."""
     import os
-    import subprocess
+    import subprocess  # nosec B404 -- used only with a fixed argv below (sys.executable -m pip install ...), never shell=True
     import sys
     import numpy as np
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -424,7 +424,8 @@ def _write_plot(x, y, h, tree, png, title):
         from PySide6 import QtGui
     except ImportError:
         print("  installing PySide6 for the plot figure (first time only) ...", flush=True)
-        r = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "PySide6-Essentials"],
+        # sys.executable is this process's own interpreter; package name/flags are fixed literals.
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "PySide6-Essentials"],  # nosec B603
                            capture_output=True, text=True)
         if r.returncode != 0:
             raise RuntimeError("PySide6 could not be installed: " + (r.stderr or "")[-200:])

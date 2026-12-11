@@ -32,7 +32,7 @@ def main(argv=None):
         ico = Path(__file__).with_name("icon.png")
         if ico.exists():
             app.setWindowIcon(QtGui.QIcon(str(ico)))
-    except Exception:
+    except Exception:  # nosec B110 -- cosmetic only (taskbar grouping / window icon); app must still open if this fails
         pass
     state = {"outs": []}
 

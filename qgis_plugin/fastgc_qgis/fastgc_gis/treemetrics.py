@@ -350,7 +350,7 @@ def crown_profile(x, y, hag, slice_m=1.0, min_pts=25, with_centers=False):
         try:
             (A, sig, pw), _c = curve_fit(_super_gauss, rc, dens, p0=[dens.max(), max(rmax * 0.6, 0.3), 1.5],
                                          bounds=([0, 0.05, 0.6], [np.inf, 50.0, 8.0]), maxfev=2000)
-        except Exception:                                 # noqa: BLE001
+        except Exception:  # nosec B112 -- a slice the curve fit can't converge on is just skipped, not fatal
             continue
         hs.append(a + slice_m / 2); sg.append(sig); pp.append(pw); nn.append(int(m.sum())); cc.append((cx, cy))
     if len(hs) < 3:

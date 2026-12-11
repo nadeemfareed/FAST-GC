@@ -54,7 +54,7 @@ def resolve_tiling(task: Task, values: Dict[str, Any]):
             st = None
             try:
                 st = dataset_stats(str(v["in_path"]), bool(v.get("recursive")), want_extent=True)
-            except Exception:                                     # noqa: BLE001
+            except Exception:  # nosec B110 -- stats are an optimization hint only; falling back to the safe default tiling is fine
                 pass
             if st and st[3] <= TLS_SINGLE_TILE_MAX_M and st[4] <= TLS_SINGLE_TILE_MAX_M and st[2] == 1:
                 import math
@@ -391,7 +391,7 @@ def _plan_single(task: Task, v: Dict[str, Any], engine: str) -> List[List[str]]:
             st = dataset_stats(str(v["in_path"]), False, want_extent=True)
             if st and st[2] == 1:
                 tile = balanced_tile_size(st[3], st[4])
-        except Exception:                                              # noqa: BLE001
+        except Exception:  # nosec B110 -- same rationale: tiling falls back to its safe default size
             pass
         tv = dict(v, workflow="tile-run-merge", tile_size_m=tile, buffer_m=SENSOR_DEFAULTS.get(sensor, (0, 3.0))[1],
                   products=["FAST_GC"] + (["FAST_NORMALIZED"] if "FAST_NORMALIZED" in chosen or trees else []))
@@ -449,7 +449,7 @@ def _plan_downstream_only(task: Task, v: Dict[str, Any], asm: Assessment, engine
 
 def _finalize_plots(engine: str, coll: Path, on_line=None) -> None:
     """Crop the plot point clouds to the plot core and fill raster voids (runs in the engine's Python)."""
-    import subprocess
+    import subprocess  # nosec B404 -- used only with a controlled argv below, never shell=True
     from .environment import clean_env, _flags
     exe = Path(engine)
     py = next((c for c in (exe.with_name("python.exe"), exe.with_name("python"), exe.parent / "python3")
@@ -460,7 +460,9 @@ def _finalize_plots(engine: str, coll: Path, on_line=None) -> None:
         return
     script = Path(__file__).with_name("finalize_plots.py")
     try:
-        r = subprocess.run([str(py), "-I", str(script), str(coll)], capture_output=True, text=True, env=clean_env(),
+        # nosec B603 -- `py` is derived from the engine's own install location (sibling python.exe/python/python3),
+        # `script` is this package's own finalize_plots.py, `coll` is a path we built internally; no external input.
+        r = subprocess.run([str(py), "-I", str(script), str(coll)], capture_output=True, text=True, env=clean_env(),  # nosec B603
                            stdin=subprocess.DEVNULL, **_flags())
         if on_line:
             for ln in (r.stdout or "").splitlines():

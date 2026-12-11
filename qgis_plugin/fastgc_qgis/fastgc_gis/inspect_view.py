@@ -7,7 +7,7 @@ import csv
 import json
 import math
 import queue
-import subprocess
+import subprocess  # nosec B404 -- used only with fixed argv/argv[0] from controlled discovery, never shell=True; see call sites
 import tempfile
 import threading
 from pathlib import Path
@@ -629,7 +629,9 @@ class InspectDialog(W.QDialog):
 
         def work():
             try:
-                r = subprocess.run([py, "-I", str(script), str(tmp / "spec.json")], capture_output=True, text=True,
+                # `py` comes from engine_python() (our own venv discovery), `script` is this package's own
+                # inspect_core.py (Path(__file__).with_name), and the json path is our own tempfile; no external input.
+                r = subprocess.run([py, "-I", str(script), str(tmp / "spec.json")], capture_output=True, text=True,  # nosec B603
                                    env=clean_env(), stdin=subprocess.DEVNULL, **_flags())
                 if r.returncode != 0:
                     raise RuntimeError((r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout) else "failed")
@@ -732,7 +734,9 @@ class InspectDialog(W.QDialog):
                         grow_from=["auto", "points", "chm", "waveform", "treeclouds"][self.grow_from.currentIndex()], save_las=f,
                         out_npz=str(tmp / "p.npz"), out_json=str(tmp / "p.json"))
             (tmp / "spec.json").write_text(json.dumps(spec), encoding="utf-8")
-            r = subprocess.run([py, "-I", str(Path(__file__).with_name("inspect_core.py")), str(tmp / "spec.json")],
+            # same rationale as the other inspect_core.py invocation above: controlled interpreter, our own script
+            # path, our own tempfile.
+            r = subprocess.run([py, "-I", str(Path(__file__).with_name("inspect_core.py")), str(tmp / "spec.json")],  # nosec B603
                                capture_output=True, text=True, env=clean_env(), stdin=subprocess.DEVNULL, **_flags())
             self.status.setText(f"Saved {f}" if r.returncode == 0 else "Could not save: " + (r.stderr or "")[-200:])
         except Exception as e:                                       # noqa: BLE001

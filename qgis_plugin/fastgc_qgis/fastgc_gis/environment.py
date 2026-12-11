@@ -6,7 +6,7 @@ fastgc needs, so fastgc lives in a separate environment that we create on demand
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 -- used only with fixed argv/argv[0] from controlled discovery, never shell=True; see call sites
 import sys
 from pathlib import Path
 from typing import Tuple, Callable, List, Optional
@@ -66,7 +66,10 @@ def clean_env(extra: Optional[dict] = None) -> dict:
 
 def _run(argv, timeout=30, with_error=False):
     try:
-        r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, env=clean_env(),
+        # argv[0] is always a path this module discovered itself (find_engine()/find_python(), or a path the user
+        # set in the plugin's own settings dialog), never a string built from file content or network input;
+        # shell=False (the default) throughout, so there is no shell-metacharacter risk either.
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, env=clean_env(),  # nosec B603
                            stdin=subprocess.DEVNULL, **_flags())
         out = (r.stdout + r.stderr).strip()
         if with_error:
@@ -264,7 +267,8 @@ def install_engine(on_line: Optional[Callable[[str], None]] = None, upgrade: boo
     if not _venv_bin(venv, "python").exists():
         say(f"Creating environment in {venv} using {py}")
         venv.parent.mkdir(parents=True, exist_ok=True)
-        r = subprocess.run([py, "-m", "venv", str(venv)], capture_output=True, text=True, env=clean_env(),
+        # `py` is a Python interpreter path resolved by find_python()/settings, not external input
+        r = subprocess.run([py, "-m", "venv", str(venv)], capture_output=True, text=True, env=clean_env(),  # nosec B603
                            stdin=subprocess.DEVNULL, **_flags())
         if r.returncode != 0:
             raise RuntimeError(f"Could not create the environment with {py}:\n{(r.stdout + r.stderr).strip()}")
@@ -272,7 +276,9 @@ def install_engine(on_line: Optional[Callable[[str], None]] = None, upgrade: boo
     spec = f"fastgc=={version}" if version else "fastgc>=0.2.1"
     cmd = [vpy, "-m", "pip", "install", "--disable-pip-version-check"] + (["--upgrade"] if upgrade else []) + [spec]
     say("Running: " + " ".join(cmd))
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=clean_env(),
+    # cmd is built entirely from `vpy` (our own freshly-created venv interpreter) and a fixed, hard-coded
+    # pip/package-name argument list; nothing here comes from an untrusted source.
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=clean_env(),  # nosec B603
                          stdin=subprocess.DEVNULL, **_flags())
     for line in p.stdout:
         say(line.rstrip())
@@ -319,7 +325,7 @@ def engine_python(engine: str) -> Optional[str]:
     try:
         if not Path(engine).exists():
             engine = find_engine(engine)
-    except Exception:
+    except Exception:  # nosec B110 -- fall through to the glob-based search below if resolution fails
         pass
     exe = Path(engine)
     for c in (exe.with_name("python.exe"), exe.with_name("python"), exe.parent / "python3",
@@ -330,7 +336,7 @@ def engine_python(engine: str) -> Optional[str]:
         for c in (_venv_bin(managed_venv_dir(), "python"),):
             if Path(c).exists():
                 return str(c)
-    except Exception:
+    except Exception:  # nosec B110 -- no managed venv yet is a normal, expected case, not a failure to surface
         pass
     return None
 
@@ -341,13 +347,16 @@ def ensure_gui_deps(engine: str, on_line: Optional[Callable[[str], None]] = None
     py = engine_python(engine)
     if not py:
         raise RuntimeError("The FAST-GC engine's Python was not found.")
-    r = subprocess.run([py, "-c", "import PySide6.QtWidgets"], capture_output=True, text=True, env=clean_env(),
+    # `py` is the engine venv's own interpreter (engine_python()); the import-check string is a fixed literal,
+    # never user- or file-derived.
+    r = subprocess.run([py, "-c", "import PySide6.QtWidgets"], capture_output=True, text=True, env=clean_env(),  # nosec B603
                        stdin=subprocess.DEVNULL, **_flags())
     if r.returncode == 0:
         return py
     if on_line:
         on_line("Installing the window toolkit (PySide6) into the FAST-GC environment, first time only ...")
-    p = subprocess.Popen([py, "-m", "pip", "install", "--disable-pip-version-check", "PySide6-Essentials"],
+    # same `py`; package name and flags are fixed literals, not external input.
+    p = subprocess.Popen([py, "-m", "pip", "install", "--disable-pip-version-check", "PySide6-Essentials"],  # nosec B603
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=clean_env(),
                          stdin=subprocess.DEVNULL, **_flags())
     for line in p.stdout:
@@ -355,7 +364,7 @@ def ensure_gui_deps(engine: str, on_line: Optional[Callable[[str], None]] = None
             on_line(line.rstrip())
     if p.wait() != 0:
         raise RuntimeError("Could not install PySide6 into the FAST-GC environment; see the log.")
-    r = subprocess.run([py, "-c", "import PySide6.QtWidgets"], capture_output=True, text=True, env=clean_env(),
+    r = subprocess.run([py, "-c", "import PySide6.QtWidgets"], capture_output=True, text=True, env=clean_env(),  # nosec B603 -- same rationale as above
                        stdin=subprocess.DEVNULL, **_flags())
     if r.returncode != 0:
         raise RuntimeError("PySide6 was installed but does not load in the FAST-GC environment "

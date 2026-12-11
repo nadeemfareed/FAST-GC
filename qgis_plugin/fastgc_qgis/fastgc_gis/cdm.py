@@ -163,7 +163,7 @@ def build(x, y, h, tree, out_tif, res=1.0, crs=None, min_pts=8):
                 g = MultiPoint(np.column_stack([xs[sl], ys[sl]])).convex_hull.buffer(res / 2.0)
                 a = rasterize([(g, 1)], out_shape=(ny, nx), transform=tr, fill=0, dtype="uint8", all_touched=True).astype(bool)
                 width[a & (width == NODATA)] = float(hz[iw])
-            except Exception:                              # noqa: BLE001
+            except Exception:  # nosec B110 -- best-effort width fill; one bad slice must not abort the raster (noqa: BLE001)
                 pass
         # base / stem footprint: the narrow plateau (or the lowest crown slices when no stem is seen) -- just
         # enough of a footprint to read one representative base height per tree off of, below
@@ -185,7 +185,7 @@ def build(x, y, h, tree, out_tif, res=1.0, crs=None, min_pts=8):
         try:
             hull = MultiPoint(np.column_stack([x[mk], y[mk]])).convex_hull.buffer(res / 2.0)
             fp = rasterize([(hull, 1)], out_shape=(ny, nx), transform=tr, fill=0, dtype="uint8", all_touched=True).astype(bool)
-        except Exception:                                  # noqa: BLE001
+        except Exception:  # nosec B112 -- best-effort hole-fill per tree; a degenerate hull just skips that tree (noqa: BLE001)
             continue
         have = (ids == k) & (top != NODATA)
         free = fp & ~have & (ids == 0)
