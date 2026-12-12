@@ -24,6 +24,10 @@ jobs:
           - "3.12"
           - "3.13"
           - "3.14"
+    # A broken Linux (manylinux/Docker) build must not block publishing the wheels that DID build --
+    # the alternative is a release with no wheels at all, which is worse for every platform. The
+    # 0.2.1 release already shipped without a Linux wheel for this reason.
+    continue-on-error: ${{ matrix.os == 'ubuntu-latest' }}
 
     steps:
       - name: Checkout
@@ -65,7 +69,9 @@ jobs:
         with:
           name: wheel-${{ matrix.os }}-py${{ matrix.python }}
           path: dist/*.whl
-          if-no-files-found: error
+          # A failed Linux build leaves no dist/*.whl to upload; warn instead of failing the (already
+          # continue-on-error) job a second time over the same problem.
+          if-no-files-found: ${{ matrix.os == 'ubuntu-latest' && 'warn' || 'error' }}
 
   sdist:
     name: Source distribution
