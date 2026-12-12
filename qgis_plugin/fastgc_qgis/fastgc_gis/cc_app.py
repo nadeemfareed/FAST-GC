@@ -56,7 +56,8 @@ def main(argv=None):
         if a.products:
             dlg._widgets["products"].set(a.products.split(","))
         dlg._run()
-    return app.exec() if hasattr(app, "exec") else app.exec_()
+    run = getattr(app, "exec", None) or getattr(app, "exec_")
+    return run()
 
 
 if __name__ == "__main__":
