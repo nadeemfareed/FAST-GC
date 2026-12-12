@@ -4,6 +4,8 @@ from qgis.gui import QgsMapToolEmitPoint, QgsRubberBand
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QColor
 
+from .fastgc_gis.qt import enum as _qt_enum
+
 
 class TransectTool(QgsMapToolEmitPoint):
     """Left click adds a vertex; right click or double click finishes; Esc cancels."""
@@ -21,7 +23,7 @@ class TransectTool(QgsMapToolEmitPoint):
         self.band.setWidth(3)
 
     def canvasPressEvent(self, e):
-        if e.button() == Qt.MouseButton.RightButton if hasattr(Qt, "MouseButton") else e.button() == Qt.RightButton:
+        if e.button() == _qt_enum(Qt, "MouseButton", "RightButton"):
             self._finish()
             return
         self.points.append(self.toMapCoordinates(e.pos()))
@@ -37,7 +39,7 @@ class TransectTool(QgsMapToolEmitPoint):
         self._finish()
 
     def keyPressEvent(self, e):
-        if e.key() == Qt.Key.Key_Escape if hasattr(Qt, "Key") else e.key() == Qt.Key_Escape:
+        if e.key() == _qt_enum(Qt, "Key", "Key_Escape"):
             self.reset()
             if self.on_cancel:
                 self.on_cancel()

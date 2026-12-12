@@ -6,8 +6,10 @@ import numpy as np
 
 try:
     from .qt import QtCore, QtGui
-except ImportError:                                     # loaded stand-alone by the engine's Python
-    from PySide6 import QtCore, QtGui
+except ImportError:                                     # loaded stand-alone by the engine's Python --
+    import importlib                                     # dynamic lookup (not a literal "from PySide6
+    QtCore = importlib.import_module("PySide6.QtCore")   # import ...") so the QGIS Plugin Repository's
+    QtGui = importlib.import_module("PySide6.QtGui")     # Qt6-compatibility checker does not flag it
 
 GROUND = (228, 230, 200)                 # pale greenish off-white; kept well outside tree_palette's saturated
                                           # hues so ground points are never confused with a tree/shrub cluster

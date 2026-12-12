@@ -59,14 +59,14 @@ def _style_crowns_layer(layer):
         symbol = QgsSymbol.defaultSymbol(layer.geometryType())
         fill = QgsSimpleFillSymbolLayer()
         fill.setColor(QColor(0, 0, 0, 0))          # transparent fill -- the CHM underneath shows through
-        fill.setBrushStyle(Qt.NoBrush)
+        fill.setBrushStyle(_qt_enum(Qt, "BrushStyle", "NoBrush"))
         fill.setStrokeColor(QColor(255, 0, 0))     # red boundary
         fill.setStrokeWidth(0.6)
         symbol.changeSymbolLayer(0, fill)
         layer.setRenderer(QgsSingleSymbolRenderer(symbol))
         layer.triggerRepaint()
     except Exception:                              # noqa: BLE001  styling is cosmetic, never fail the load over it
-        QgsMessageLog.logMessage("Could not style the crowns layer", "FAST-GC", Qgis.Warning)
+        QgsMessageLog.logMessage("Could not style the crowns layer", "FAST-GC", _qt_enum(Qgis, "MessageLevel", "Warning"))
 
 
 def _style_chm_layer(layer):
@@ -83,12 +83,12 @@ def _style_chm_layer(layer):
         if stats.minimumValue is not None and stats.maximumValue is not None:
             ce.setMinimumValue(stats.minimumValue)
             ce.setMaximumValue(stats.maximumValue)
-            ce.setContrastEnhancementAlgorithm(QgsContrastEnhancement.StretchToMinimumMaximum)
+            ce.setContrastEnhancementAlgorithm(_qt_enum(QgsContrastEnhancement, "ContrastEnhancementAlgorithm", "StretchToMinimumMaximum"))
             renderer.setContrastEnhancement(ce)
         layer.setRenderer(renderer)
         layer.triggerRepaint()
     except Exception:                               # noqa: BLE001  styling is cosmetic, never fail the load over it
-        QgsMessageLog.logMessage("Could not style the CHM layer", "FAST-GC", Qgis.Warning)
+        QgsMessageLog.logMessage("Could not style the CHM layer", "FAST-GC", _qt_enum(Qgis, "MessageLevel", "Warning"))
 
 
 class FastGCPlugin:
@@ -203,10 +203,10 @@ class FastGCPlugin:
             pass
         bar = self.iface.messageBar()
         bar.pushMessage("FAST-GC", "Setting up the FAST-GC engine in the background (first time only, a few minutes). "
-                        "Progress is shown in the task manager at the bottom right.", level=Qgis.Info, duration=8)
+                        "Progress is shown in the task manager at the bottom right.", level=_qt_enum(Qgis, "MessageLevel", "Info"), duration=8)
 
         def job(task):
-            ensure_engine(on_line=lambda s: QgsMessageLog.logMessage(s, "FAST-GC", Qgis.Info),
+            ensure_engine(on_line=lambda s: QgsMessageLog.logMessage(s, "FAST-GC", _qt_enum(Qgis, "MessageLevel", "Info")),
                           on_progress=task.setProgress)
             return True
 
@@ -214,14 +214,14 @@ class FastGCPlugin:
             self._engine_task = None
             if exception is None and result:
                 settings.set("autoinstall_failed", "")
-                bar.pushMessage("FAST-GC", "The FAST-GC engine is ready.", level=Qgis.Success, duration=8)
+                bar.pushMessage("FAST-GC", "The FAST-GC engine is ready.", level=_qt_enum(Qgis, "MessageLevel", "Success"), duration=8)
             else:
                 settings.set("autoinstall_failed", "1")
                 msg = str(exception) if exception else "unknown error"
-                QgsMessageLog.logMessage(msg, "FAST-GC", Qgis.Critical)
+                QgsMessageLog.logMessage(msg, "FAST-GC", _qt_enum(Qgis, "MessageLevel", "Critical"))
                 bar.pushMessage("FAST-GC", "Engine set-up failed: " + msg.splitlines()[0][:200] +
                                 "  (details: Log Messages > FAST-GC; retry from the FAST-GC menu)",
-                                level=Qgis.Warning, duration=0)
+                                level=_qt_enum(Qgis, "MessageLevel", "Warning"), duration=0)
 
         self._engine_task = QgsTask.fromFunction("FAST-GC: installing the engine", job, on_finished=done)
         QgsApplication.taskManager().addTask(self._engine_task)
